@@ -227,7 +227,8 @@ function prefactors(T,pi_phi,pi_eta,pi_b,fluidpropery)
 
     #eta=viscosity(temperature,dtp,fluidpropery.shear)
     
-    bulkfactor = pi_b*tauB/zeta
+    #bulkfactor = pi_b*tauB/zeta
+    bulkfactor = -pi_b*tauB/zeta
     if (zeta == 0.0)
         bulkfactor=0.0
     end
