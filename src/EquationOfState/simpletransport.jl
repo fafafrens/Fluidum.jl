@@ -3,6 +3,11 @@ struct SimpleShearViscosity{T} <:ShearViscosity
     Cs::T
 end 
 
+struct ScaledShearViscosity{T} <: ShearViscosity
+    ηs::T
+    Cs::T
+end
+
 struct ZeroViscosity<:ShearViscosity
 
 end
@@ -33,6 +38,13 @@ end
      y.ηs*entropy*invfmGeV
  end
 
+@inline function viscosity(T,x::Thermodynamic{N,1,1},y::ScaledShearViscosity{N}; Tcritical = 0.156) where {N}
+    entropy = @inbounds x.pressure_derivative[1]
+    QCD_factor = 4/3
+    a, b, d, delta = 0.0613, 0.02, -0.709, 6.0
+    return y.ηs*entropy*invfmGeV * QCD_factor * (a*((T/Tcritical) - d)^2 + b/((T/Tcritical)^delta))
+end
+
  @inline function viscosity(T,x::ThermodynamicPerturbation{N,1,1,1},y::SimpleShearViscosity{N}) where {N}
     entropy= @inbounds x.pressure_derivative[1]
      y.ηs*entropy*invfmGeV
@@ -53,6 +65,15 @@ end
      y.ηs*invfmGeV/(T*y.Cs)
     
     #viscosity(T,x,y)/((T*x.pressure_derivative[1])*y.Cs)
+end
+
+@inline function τ_shear(T,y::ScaledShearViscosity{N}; Tchem = 0.145) where {N}
+    a_slope = 3 #MeV^-1
+    tau = viscosity(T, x, y) / (T * entropy * y.Cs)
+     if T < Tchem
+        tau += (T - Tchem) * a_slope
+    end
+    return tau
 end
 
 @inline function τ_shear(T,x::ThermodynamicPerturbation{N,1,1,1},y::SimpleShearViscosity{N}) where {N}
